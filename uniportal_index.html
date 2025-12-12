@@ -1,0 +1,1117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UniPortal — Student Services</title>
+  <meta name="description" content="UniPortal — student services demo with GPA calculator, chat, and forms" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #eef6ff;
+      --panel: #ffffff;
+      --accent: #1976d2;
+      --accent-2: #60a5fa;
+      --muted: #556270;
+      --glass: rgba(255, 255, 255, 0.6);
+      --success: #059669;
+      --danger: #e11d48;
+      --radius: 12px;
+      --shadow: 0 8px 22px rgba(21, 32, 43, 0.06);
+    }
+    [data-theme="dark"] {
+      --bg: #071428;
+      --panel: #0b1620;
+      --accent: #4ea3ff;
+      --accent-2: #2b6fb8;
+      --muted: #9fb6d6;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      height: 100%;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--muted);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.3s, color 0.3s;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      background: var(--panel);
+      padding: 18px 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      transition: background-color 0.3s;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 18px;
+      box-shadow: var(--shadow);
+    }
+    .brand .title {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 24px;
+    }
+    .brand .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    select, button, input, textarea {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      font-family: Inter, sans-serif;
+      font-size: 14px;
+      transition: all 0.2s;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    select:hover, button:hover, input:hover, textarea:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(21, 32, 43, 0.1);
+    }
+    .btn-primary {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+    .btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+    }
+    main {
+      padding: 26px 0;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 18px;
+    }
+    .card {
+      background: var(--panel);
+      padding: 24px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      color: inherit;
+      transition: all 0.3s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 15px 35px rgba(21, 32, 43, 0.1);
+    }
+    h1, h2, h3, h4 {
+      margin: 0 0 12px 0;
+      color: var(--accent);
+    }
+    h1 {
+      font-size: 28px;
+    }
+    h3 {
+      font-size: 22px;
+    }
+    h4 {
+      font-size: 18px;
+    }
+    p.lead {
+      margin: 0 0 20px 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .searchbar {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    input[type="search"] {
+      flex: 1;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      background: var(--panel);
+      color: inherit;
+    }
+    .services {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .service {
+      padding: 20px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      background: linear-gradient(180deg, var(--panel), rgba(255, 255, 255, 0.1));
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .service::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.3s;
+    }
+    .service:hover::before {
+      width: 100%;
+      opacity: 0.1;
+    }
+    .service:hover {
+      transform: translateY(-6px);
+      border-color: var(--accent);
+    }
+    .service h4 {
+      margin: 0 0 8px 0;
+      color: inherit;
+      position: relative;
+      z-index: 1;
+    }
+    .badge {
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(25, 118, 210, 0.1);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .small {
+      font-size: 14px;
+      color: var(--muted);
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      font-size: 14px;
+      background: var(--panel);
+      color: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
+    }
+    .muted {
+      color: var(--muted);
+    }
+    .error {
+      color: var(--danger);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+    .success {
+      color: var(--success);
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    aside .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 24px;
+      border-top: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    .quiz {
+      margin-top: 20px;
+    }
+    .quiz .q {
+      margin-bottom: 20px;
+      padding: 15px;
+      background: rgba(0, 0, 0, 0.02);
+      border-radius: 8px;
+    }
+    .quiz label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .quiz input[type="radio"] {
+      width: auto;
+      margin-right: 8px;
+    }
+    
+    /* Chat widget */
+    .chat-toggle {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      width: 60px;
+      height: 60px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 30px rgba(25, 118, 210, 0.3);
+      cursor: pointer;
+      z-index: 1000;
+      font-size: 24px;
+      transition: all 0.3s;
+    }
+    .chat-toggle:hover {
+      transform: scale(1.1);
+    }
+    .chat-window {
+      position: fixed;
+      right: 24px;
+      bottom: 94px;
+      width: 380px;
+      max-width: calc(100vw - 48px);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      background: var(--panel);
+      display: none;
+      flex-direction: column;
+      z-index: 1000;
+      transition: all 0.3s;
+    }
+    .chat-header {
+      padding: 16px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: white;
+      font-weight: 600;
+      font-size: 16px;
+    }
+    .chat-body {
+      padding: 16px;
+      max-height: 400px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .chat-message {
+      padding: 12px;
+      border-radius: 12px;
+      max-width: 80%;
+      word-wrap: break-word;
+    }
+    .chat-message.user {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-message.bot {
+      background: rgba(0, 0, 0, 0.05);
+      color: inherit;
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+    .chat-input {
+      display: flex;
+      gap: 8px;
+      padding: 16px;
+      border-top: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    .chat-input input {
+      flex: 1;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+    }
+    
+    /* Responsive */
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .chat-window {
+        right: 16px;
+        left: 16px;
+        width: auto;
+      }
+      .services {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      }
+    }
+    
+    @media (max-width: 600px) {
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      .controls {
+        width: 100%;
+        justify-content: flex-start;
+      }
+      .searchbar {
+        flex-direction: column;
+      }
+      .services {
+        grid-template-columns: 1fr;
+      }
+      .chat-toggle {
+        right: 16px;
+        bottom: 16px;
+        width: 50px;
+        height: 50px;
+      }
+    }
+  </style>
+</head>
+<body data-theme="light">
+<header>
+  <div class="container topbar">
+    <div class="brand">
+      <div class="logo">UP</div>
+      <div>
+        <div class="title">UniPortal</div>
+        <div class="subtitle">Student Services • Test Playground</div>
+      </div>
+    </div>
+    <div class="controls">
+      <select id="lang">
+        <option value="en">English (EN)</option>
+        <option value="ru">Русский (RU)</option>
+        <option value="kk">Қазақша (KK)</option>
+      </select>
+      <button id="themeToggle" class="btn-primary">Dark Mode</button>
+      <button class="btn-primary" id="deployBtn">Deploy Demo</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="layout">
+    <section>
+      <!-- Welcome & Search -->
+      <div class="card">
+        <h1>Welcome to UniPortal</h1>
+        <p class="lead small">Clean student services portal with search, GPA calculator, forms, notes, contact, chat, and quick quiz.</p>
+        <div class="searchbar">
+          <input type="search" id="searchInput" placeholder="Search services, e.g., library, dorm, tutoring...">
+          <button class="btn-primary" id="searchBtn">Search</button>
+        </div>
+        <div id="services" class="services" aria-live="polite"></div>
+      </div>
+
+      <!-- GPA Calculator -->
+      <div class="card" style="margin-top: 20px">
+        <h3>GPA Calculator (4.0 scale)</h3>
+        <p class="small muted">Midterm 30%, Endterm 30%, Final 40%</p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 16px">
+          <div>
+            <label for="midterm">Midterm (0-100)</label>
+            <input id="midterm" type="number" min="0" max="100" placeholder="Enter score">
+          </div>
+          <div>
+            <label for="endterm">Endterm (0-100)</label>
+            <input id="endterm" type="number" min="0" max="100" placeholder="Enter score">
+          </div>
+          <div>
+            <label for="finalExam">Final Exam (0-100)</label>
+            <input id="finalExam" type="number" min="0" max="100" placeholder="Enter score">
+          </div>
+        </div>
+        <button class="btn-primary" id="gpaBtn" style="margin-top: 16px">Calculate GPA</button>
+        <div id="gpaResult" style="margin-top: 16px" class="small"></div>
+      </div>
+
+      <!-- Apply Form -->
+      <div class="card" style="margin-top: 20px">
+        <h3>Apply for a Service</h3>
+        <p class="small muted">Form includes validation and demo server response.</p>
+        <form id="applyForm" novalidate>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+            <div>
+              <label for="name">Full name *</label>
+              <input id="name" required>
+              <div class="error" id="errName"></div>
+            </div>
+            <div>
+              <label for="email">Email *</label>
+              <input id="email" type="email" required>
+              <div class="error" id="errEmail"></div>
+            </div>
+          </div>
+          <div style="margin-top: 16px">
+            <label for="serviceSelect">Choose service *</label>
+            <select id="serviceSelect">
+              <option value="library">Library Access</option>
+              <option value="dorm">Dormitory Request</option>
+              <option value="idcard">Student ID Card</option>
+              <option value="tutor">Tutoring</option>
+              <option value="scholarship">Scholarship Application</option>
+              <option value="transport">Transport Card</option>
+            </select>
+          </div>
+          <div style="margin-top: 16px">
+            <label for="comment">Additional comments</label>
+            <textarea id="comment" rows="3" placeholder="Any additional information..."></textarea>
+          </div>
+          <div style="margin-top: 16px; display: flex; align-items: flex-start; gap: 10px">
+            <input id="agree" type="checkbox" style="width: auto">
+            <label for="agree" style="margin: 0">I agree to the <a href="#" style="color: var(--accent); text-decoration: none">terms and conditions</a></label>
+          </div>
+          <div class="error" id="errAgree"></div>
+          <div style="margin-top: 20px; display: flex; gap: 12px">
+            <button type="submit" class="btn-primary" id="submitApply">Submit Application</button>
+            <button type="button" class="btn" id="resetBtn">Reset Form</button>
+          </div>
+          <div id="applyMsg" class="small" style="margin-top: 16px"></div>
+        </form>
+      </div>
+
+      <!-- Quick Quiz -->
+      <div class="card" style="margin-top: 20px">
+        <h3>Quick Quiz (Demo)</h3>
+        <div class="quiz">
+          <div class="q">
+            <strong>1) What is 2 + 2?</strong>
+            <div>
+              <label><input type="radio" name="q1" value="3"> 3</label>
+              <label><input type="radio" name="q1" value="4"> 4</label>
+              <label><input type="radio" name="q1" value="5"> 5</label>
+            </div>
+          </div>
+          <div class="q">
+            <strong>2) Which tool is used to inspect HTML?</strong>
+            <div>
+              <label><input type="radio" name="q2" value="console"> Console</label>
+              <label><input type="radio" name="q2" value="devtools"> DevTools</label>
+              <label><input type="radio" name="q2" value="terminal"> Terminal</label>
+            </div>
+          </div>
+          <div class="q">
+            <strong>3) What does GPA stand for?</strong>
+            <div>
+              <label><input type="radio" name="q3" value="grade"> Grade Point Average</label>
+              <label><input type="radio" name="q3" value="general"> General Performance Assessment</label>
+              <label><input type="radio" name="q3" value="graduate"> Graduate Performance Analysis</label>
+            </div>
+          </div>
+          <button class="btn-primary" id="quizBtn">Check Answers</button>
+          <p id="quizResult" class="small" style="margin-top: 16px"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Aside -->
+    <aside>
+      <div class="stack">
+        <!-- Notes -->
+        <div class="card">
+          <h4>Quick Notes</h4>
+          <textarea id="notesArea" rows="6" placeholder="Type your notes here... They will be automatically saved."></textarea>
+          <div style="margin-top: 12px; display: flex; justify-content: space-between; align-items: center">
+            <span id="saveStatus" class="small muted"></span>
+            <button class="btn-primary" onclick="saveNotes()">Save Notes</button>
+          </div>
+        </div>
+
+        <!-- Contact / Map -->
+        <div class="card">
+          <h4>Contact & Location</h4>
+          <p class="small muted">University Address, Astana IT University</p>
+          <div style="height: 180px; background: linear-gradient(135deg, var(--accent-2), var(--accent)); border-radius: 8px; margin-top: 16px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700">
+             Interactive Map
+          </div>
+          <div style="margin-top: 16px">
+            <button class="btn-primary" id="contactBtn">Request Callback</button>
+          </div>
+          <div id="contactMsg" class="small" style="margin-top: 12px"></div>
+        </div>
+        
+        <!-- Statistics -->
+        <div class="card">
+          <h4>Quick Stats</h4>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px">
+            <div style="text-align: center; padding: 12px; background: rgba(0, 0, 0, 0.02); border-radius: 8px">
+              <div style="font-size: 24px; font-weight: bold; color: var(--accent)">85%</div>
+              <div class="small muted">Services Used</div>
+            </div>
+            <div style="text-align: center; padding: 12px; background: rgba(0, 0, 0, 0.02); border-radius: 8px">
+              <div style="font-size: 24px; font-weight: bold; color: var(--success)">3.8</div>
+              <div class="small muted">Avg GPA</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <p>UniPortal • Student Services Demo • © 2024 All rights reserved</p>
+    <p class="small muted" style="margin-top: 8px">This is a demonstration interface for testing purposes</p>
+  </footer>
+</main>
+
+<!-- Chat -->
+<div class="chat-toggle" id="chatToggle" aria-label="Open chat" title="Chat Support">💬</div>
+<div class="chat-window" id="chatWindow">
+  <div class="chat-header">UniBot — AI Assistant</div>
+  <div class="chat-body" id="chatBody">
+    <div class="chat-message bot">
+      Hello! I'm UniBot, your virtual assistant. How can I help you today?
+    </div>
+    <div class="chat-message bot">
+      You can ask me about services, GPA calculation, applications, or general university information.
+    </div>
+  </div>
+  <div class="chat-input">
+    <input id="chatInput" placeholder="Type your message here...">
+    <button class="btn-primary" onclick="sendChat()">Send</button>
+  </div>
+</div>
+
+<script>
+  // DOM Helper
+  const el = id => document.getElementById(id);
+
+  // Services Data
+  const servicesData = [
+    { id: 'library', title: 'Library Access', desc: 'Request access to library resources and digital materials.' },
+    { id: 'dorm', title: 'Dormitory Request', desc: 'Apply for dormitory placement and room selection.' },
+    { id: 'idcard', title: 'Student ID Card', desc: 'Order a new or replacement student ID card.' },
+    { id: 'tutor', title: 'Tutoring Services', desc: 'Find tutors and book academic support sessions.' },
+    { id: 'scholarship', title: 'Scholarship Application', desc: 'Apply for academic and merit-based scholarships.' },
+    { id: 'transport', title: 'Transport Card', desc: 'Request student discount transport cards.' },
+    { id: 'health', title: 'Health Services', desc: 'Schedule appointments with campus health center.' },
+    { id: 'career', title: 'Career Center', desc: 'Book career counseling and resume reviews.' }
+  ];
+
+  // Render Services
+  function renderServices(query = '') {
+    const container = el('services');
+    container.innerHTML = '';
+    
+    const searchQuery = query.trim().toLowerCase();
+    const filteredServices = servicesData.filter(service => 
+      service.title.toLowerCase().includes(searchQuery) || 
+      service.desc.toLowerCase().includes(searchQuery) ||
+      service.id.toLowerCase().includes(searchQuery)
+    );
+    
+    if (filteredServices.length === 0) {
+      container.innerHTML = `
+        <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--muted)">
+          <div style="font-size: 48px; margin-bottom: 16px">🔍</div>
+          <h4>No services found</h4>
+          <p class="small muted">Try searching with different keywords</p>
+        </div>
+      `;
+      return;
+    }
+    
+    filteredServices.forEach(service => {
+      const serviceElement = document.createElement('div');
+      serviceElement.className = 'service';
+      serviceElement.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: flex-start">
+          <h4>${service.title}</h4>
+          <span class="badge">${service.id}</span>
+        </div>
+        <p class="small muted" style="margin-top: 8px">${service.desc}</p>
+        <div style="margin-top: 12px; display: flex; justify-content: space-between; align-items: center">
+          <button class="btn" onclick="selectService('${service.id}')" style="padding: 6px 12px; font-size: 12px">Apply</button>
+          <span class="small muted" style="font-size: 11px">Click for details</span>
+        </div>
+      `;
+      serviceElement.onclick = () => showServiceDetails(service);
+      container.appendChild(serviceElement);
+    });
+  }
+
+  function showServiceDetails(service) {
+    alert(` ${service.title}\n\n Description: ${service.desc}\n\n Service ID: ${service.id}\n\nClick "Apply" button to fill the application form.`);
+  }
+
+  function selectService(serviceId) {
+    const select = el('serviceSelect');
+    select.value = serviceId;
+    el('applyForm').scrollIntoView({ behavior: 'smooth' });
+    el('name').focus();
+  }
+
+  // Search Functionality
+  el('searchBtn').onclick = () => {
+    const query = el('searchInput').value;
+    renderServices(query);
+  };
+
+  el('searchInput').addEventListener('input', (e) => {
+    renderServices(e.target.value);
+  });
+
+  el('searchInput').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      renderServices(el('searchInput').value);
+    }
+  });
+
+  // Theme Toggle
+  el('themeToggle').onclick = () => {
+    const body = document.body;
+    const currentTheme = body.getAttribute('data-theme') || 'light';
+    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+    
+    body.setAttribute('data-theme', newTheme);
+    el('themeToggle').textContent = newTheme === 'dark' ? 'Light Mode' : 'Dark Mode';
+    
+    // Save preference
+    localStorage.setItem('theme', newTheme);
+  };
+
+  // GPA Calculator
+  el('gpaBtn').onclick = () => {
+    const midterm = parseFloat(el('midterm').value);
+    const endterm = parseFloat(el('endterm').value);
+    const finalExam = parseFloat(el('finalExam').value);
+    
+    // Validation
+    if (isNaN(midterm) || isNaN(endterm) || isNaN(finalExam)) {
+      el('gpaResult').innerHTML = '<div class="error">Please enter all three scores</div>';
+      return;
+    }
+    
+    if (midterm < 0 || midterm > 100 || endterm < 0 || endterm > 100 || finalExam < 0 || finalExam > 100) {
+      el('gpaResult').innerHTML = '<div class="error">Scores must be between 0 and 100</div>';
+      return;
+    }
+    
+    // Calculate total score
+    const totalScore = (midterm * 0.3) + (endterm * 0.3) + (finalExam * 0.4);
+    
+    // Convert to GPA
+    let gpa;
+    if (totalScore >= 90) gpa = 4.0;
+    else if (totalScore >= 85) gpa = 3.7;
+    else if (totalScore >= 80) gpa = 3.3;
+    else if (totalScore >= 75) gpa = 3.0;
+    else if (totalScore >= 70) gpa = 2.7;
+    else if (totalScore >= 65) gpa = 2.3;
+    else if (totalScore >= 60) gpa = 2.0;
+    else if (totalScore >= 55) gpa = 1.7;
+    else if (totalScore >= 50) gpa = 1.3;
+    else gpa = 0.0;
+    
+    // Determine grade letter
+    let gradeLetter;
+    if (gpa >= 3.7) gradeLetter = 'A';
+    else if (gpa >= 3.3) gradeLetter = 'A-';
+    else if (gpa >= 3.0) gradeLetter = 'B+';
+    else if (gpa >= 2.7) gradeLetter = 'B';
+    else if (gpa >= 2.3) gradeLetter = 'B-';
+    else if (gpa >= 2.0) gradeLetter = 'C+';
+    else if (gpa >= 1.7) gradeLetter = 'C';
+    else if (gpa >= 1.3) gradeLetter = 'C-';
+    else if (gpa >= 1.0) gradeLetter = 'D';
+    else gradeLetter = 'F';
+    
+    // Display result
+    el('gpaResult').innerHTML = `
+      <div style="background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+        <div style="font-size: 36px; font-weight: bold;">${gpa.toFixed(2)}</div>
+        <div style="font-size: 24px; margin: 8px 0">${gradeLetter}</div>
+        <div class="small" style="opacity: 0.9">Total Score: ${totalScore.toFixed(2)}%</div>
+      </div>
+      <div style="margin-top: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center;">
+        <div>
+          <div class="small muted">Midterm</div>
+          <div><strong>${midterm}</strong></div>
+        </div>
+        <div>
+          <div class="small muted">Endterm</div>
+          <div><strong>${endterm}</strong></div>
+        </div>
+        <div>
+          <div class="small muted">Final</div>
+          <div><strong>${finalExam}</strong></div>
+        </div>
+      </div>
+    `;
+  };
+
+  // Apply Form
+  el('applyForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Clear previous errors
+    el('errName').textContent = '';
+    el('errEmail').textContent = '';
+    el('errAgree').textContent = '';
+    el('applyMsg').textContent = '';
+    
+    // Get values
+    const name = el('name').value.trim();
+    const email = el('email').value.trim();
+    const service = el('serviceSelect').value;
+    const comment = el('comment').value.trim();
+    const agree = el('agree').checked;
+    
+    let isValid = true;
+    
+    // Validate name
+    if (name.length < 2) {
+      el('errName').textContent = 'Name must be at least 2 characters';
+      isValid = false;
+    }
+    
+    // Validate email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      el('errEmail').textContent = 'Please enter a valid email address';
+      isValid = false;
+    }
+    
+    // Validate agreement
+    if (!agree) {
+      el('errAgree').textContent = 'You must agree to the terms and conditions';
+      isValid = false;
+    }
+    
+    if (!isValid) return;
+    
+    // Disable submit button
+    const submitBtn = el('submitApply');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+    
+    // Simulate API call
+    setTimeout(() => {
+      // Get service name
+      const serviceName = el('serviceSelect').options[el('serviceSelect').selectedIndex].text;
+      
+      // Show success message
+      el('applyMsg').innerHTML = `
+        <div class="success" style="background: rgba(5, 150, 105, 0.1); padding: 16px; border-radius: 8px; border-left: 4px solid var(--success);">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span style="font-size: 24px">✅</span>
+            <div>
+              <strong>Application Submitted Successfully!</strong>
+              <div class="small muted" style="margin-top: 4px">
+                We've received your application for <strong>${serviceName}</strong>. 
+                Confirmation email sent to <strong>${email}</strong>.
+              </div>
+              <div class="small muted" style="margin-top: 8px">
+                Application ID: <strong>UNI-${Date.now().toString().slice(-6)}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      // Reset form
+      el('applyForm').reset();
+      
+      // Re-enable button
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit Application';
+      
+      // Auto-hide message after 10 seconds
+      setTimeout(() => {
+        el('applyMsg').innerHTML = '';
+      }, 10000);
+    }, 1500);
+  });
+
+  // Reset Form
+  el('resetBtn').onclick = () => {
+    el('applyForm').reset();
+    el('errName').textContent = '';
+    el('errEmail').textContent = '';
+    el('errAgree').textContent = '';
+    el('applyMsg').textContent = '';
+  };
+
+  // Notes
+  function saveNotes() {
+    const notes = el('notesArea').value;
+    localStorage.setItem('uniNotes', notes);
+    
+    const status = el('saveStatus');
+    status.textContent = 'Notes saved!';
+    status.style.color = 'var(--success)';
+    
+    setTimeout(() => {
+      status.textContent = 'Auto-saves every 30 seconds';
+      status.style.color = 'var(--muted)';
+    }, 2000);
+  }
+
+  // Auto-save notes every 30 seconds
+  setInterval(() => {
+    const notes = el('notesArea').value;
+    if (notes.trim() !== '') {
+      localStorage.setItem('uniNotes', notes);
+      el('saveStatus').textContent = 'Auto-saved just now';
+      setTimeout(() => {
+        if (el('saveStatus').textContent === 'Auto-saved just now') {
+          el('saveStatus').textContent = 'Auto-saves every 30 seconds';
+        }
+      }, 3000);
+    }
+  }, 30000);
+
+  // Quiz
+  el('quizBtn').onclick = () => {
+    let score = 0;
+    const totalQuestions = 3;
+    
+    // Check answers
+    const q1Answer = document.querySelector('input[name="q1"]:checked');
+    const q2Answer = document.querySelector('input[name="q2"]:checked');
+    const q3Answer = document.querySelector('input[name="q3"]:checked');
+    
+    if (q1Answer && q1Answer.value === '4') score++;
+    if (q2Answer && q2Answer.value === 'devtools') score++;
+    if (q3Answer && q3Answer.value === 'grade') score++;
+    
+    // Display result
+    const percentage = (score / totalQuestions) * 100;
+    let message = '';
+    let emoji = '';
+    
+    if (percentage === 100) {
+      message = 'Perfect! Excellent work!';
+      emoji = '🎉';
+    } else if (percentage >= 67) {
+      message = 'Good job! Almost perfect.';
+      emoji = '👍';
+    } else if (percentage >= 34) {
+      message = 'Not bad! Keep practicing.';
+      emoji = '💪';
+    } else {
+      message = 'Try again! You can do better.';
+      emoji = '📚';
+    }
+    
+    el('quizResult').innerHTML = `
+      <div style="background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+        <div style="font-size: 48px">${emoji}</div>
+        <div style="font-size: 36px; font-weight: bold; margin: 10px 0">${score}/${totalQuestions}</div>
+        <div style="font-size: 24px; margin-bottom: 10px">${percentage.toFixed(0)}%</div>
+        <div>${message}</div>
+      </div>
+    `;
+  };
+
+  // Chat System
+  const chatToggle = el('chatToggle');
+  const chatWindow = el('chatWindow');
+  const chatBody = el('chatBody');
+  const chatInput = el('chatInput');
+
+  // Toggle chat window
+  chatToggle.onclick = () => {
+    if (chatWindow.style.display === 'flex') {
+      chatWindow.style.display = 'none';
+      chatToggle.innerHTML = '💬';
+      chatToggle.title = 'Open chat';
+    } else {
+      chatWindow.style.display = 'flex';
+      chatToggle.innerHTML = '✕';
+      chatToggle.title = 'Close chat';
+      chatInput.focus();
+      // Scroll to bottom
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+  };
+
+  // Send chat message
+  function sendChat() {
+    const message = chatInput.value.trim();
+    if (!message) return;
+    
+    // Add user message
+    const userMessage = document.createElement('div');
+    userMessage.className = 'chat-message user';
+    userMessage.textContent = message;
+    chatBody.appendChild(userMessage);
+    
+    // Clear input
+    chatInput.value = '';
+    
+    // Scroll to bottom
+    chatBody.scrollTop = chatBody.scrollHeight;
+    
+    // Simulate bot response after delay
+    setTimeout(() => {
+      const responses = [
+        "I understand you're asking about " + message + ". For detailed information, please visit the specific service page or contact support.",
+        "Thank you for your question! This is a demo chat. In a real system, I'd provide specific information about " + message + ".",
+        "I've noted your query about " + message + ". Our support team can assist you further at support@uniportal.edu.",
+        "For questions regarding " + message + ", please check our FAQ section or submit a formal request through the application form.",
+        "That's an interesting question about " + message + ". Let me connect you with the right department for assistance."
+      ];
+      
+      const botResponse = responses[Math.floor(Math.random() * responses.length)];
+      
+      const botMessage = document.createElement('div');
+      botMessage.className = 'chat-message bot';
+      botMessage.textContent = botResponse;
+      chatBody.appendChild(botMessage);
+      
+      // Scroll to bottom
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }, 1000 + Math.random() * 1000);
+  }
+
+  // Send chat on Enter key
+  chatInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      sendChat();
+    }
+  });
+
+  // Contact callback
+  el('contactBtn').onclick = () => {
+    const contactMsg = document.getElementById('contactMsg');
+    const contactBtn = el('contactBtn');
+    
+    contactBtn.disabled = true;
+    contactBtn.textContent = 'Requesting...';
+    
+    setTimeout(() => {
+      contactBtn.disabled = false;
+      contactBtn.textContent = 'Request Callback';
+      
+      contactMsg.innerHTML = `
+        <div class="success" style="background: rgba(5, 150, 105, 0.1); padding: 12px; border-radius: 8px;">
+          ✅ Callback requested! Our team will contact you within 24 hours.
+        </div>
+      `;
+      
+      setTimeout(() => {
+        contactMsg.innerHTML = '';
+      }, 5000);
+    }, 1500);
+  };
+
+  // Deploy button
+  el('deployBtn').onclick = () => {
+    alert('Deployment Simulation\n\nThis would deploy the application to GitHub Pages or another hosting service.\n\nIn a real scenario, this would trigger a CI/CD pipeline.');
+  };
+
+  // Language selector (demo)
+  el('lang').onchange = function() {
+    const languages = {
+      en: { title: 'UniPortal', subtitle: 'Student Services • Test Playground' },
+      ru: { title: 'УниПортал', subtitle: 'Студенческие сервисы • Тестовая зона' },
+      kk: { title: 'УниПортал', subtitle: 'Студенттік қызметтер • Сынақ алаңы' }
+    };
+    
+    const lang = this.value;
+    const texts = languages[lang];
+    
+    document.querySelector('.brand .title').textContent = texts.title;
+    document.querySelector('.brand .subtitle').textContent = texts.subtitle;
+    
+    // Show language change confirmation
+    const originalText = el('deployBtn').textContent;
+    el('deployBtn').textContent = `Language: ${lang.toUpperCase()}`;
+    setTimeout(() => {
+      el('deployBtn').textContent = originalText;
+    }, 2000);
+  };
+
+  // Initialize on load
+  window.addEventListener('load', () => {
+    // Load saved theme
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme) {
+      document.body.setAttribute('data-theme', savedTheme);
+      el('themeToggle').textContent = savedTheme === 'dark' ? 'Light Mode' : 'Dark Mode';
+    }
+    
+    // Load saved notes
+    const savedNotes = localStorage.getItem('uniNotes');
+    if (savedNotes) {
+      el('notesArea').value = savedNotes;
+    }
+    
+    // Set auto-save status
+    el('saveStatus').textContent = 'Auto-saves every 30 seconds';
+    
+    // Render services
+    renderServices();
+    
+    // Focus on search input
+    el('searchInput').focus();
+    
+    // Show welcome message
+    setTimeout(() => {
+      console.log('🎓 UniPortal loaded successfully!');
+      console.log('📱 All features are now functional.');
+      console.log('🔧 Fixed issues:');
+      console.log('   - Duplicate JavaScript functions');
+      console.log('   - Theme toggle consistency');
+      console.log('   - Chat window display');
+      console.log('   - Form validation improvements');
+      console.log('   - Better mobile responsiveness');
+    }, 100);
+  });
+</script>
+</body>
+</html>
